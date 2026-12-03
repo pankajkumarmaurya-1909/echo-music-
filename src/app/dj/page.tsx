@@ -142,6 +142,11 @@ function matchesLanguage(track: Track, language: string) {
   return track.language === language;
 }
 
+function getYouTubeSearchUrl(track: Track) {
+  const query = encodeURIComponent(`${track.title} ${track.artist} song`);
+  return `https://www.youtube.com/results?search_query=${query}`;
+}
+
 export default function DJPage() {
   const [mood, setMood] = useState("Feel good");
   const [occasion, setOccasion] = useState("Just vibing");
@@ -177,19 +182,24 @@ export default function DJPage() {
     setStarted(true);
   }
 
+  function resetSet() {
+    setStarted(false);
+    setGeneratedSet([]);
+  }
+
   return (
-    <main className="min-h-screen bg-[#09070f] text-white px-5 py-8 md:px-12 md:py-12">
+    <main className="min-h-screen bg-[#09070f] px-5 py-8 text-white md:px-12 md:py-12">
       <div className="mx-auto max-w-4xl">
         <a
           href="/echo-music-/"
-          className="text-sm tracking-[0.25em] text-violet-300 hover:text-white"
+          className="text-sm tracking-[0.25em] text-violet-300 transition hover:text-white"
         >
           ← ECHØ
         </a>
 
         <div className="mt-12 max-w-2xl">
           <p className="text-xs font-semibold tracking-[0.35em] text-violet-300">
-            YOUR PERSONAL AI DJ
+            YOUR PERSONAL DJ
           </p>
 
           <h1 className="mt-4 text-5xl font-black tracking-tight md:text-7xl">
@@ -232,54 +242,90 @@ export default function DJPage() {
           />
         </div>
 
-        <button
-          onClick={makeSet}
-          className="mt-8 w-full rounded-2xl bg-violet-300 px-6 py-4 text-base font-bold text-[#130d20] transition hover:bg-white md:w-auto"
-        >
-          Create my set <span className="ml-2">↗</span>
-        </button>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button
+            onClick={makeSet}
+            className="rounded-2xl bg-violet-300 px-6 py-4 text-base font-bold text-[#130d20] transition hover:bg-white"
+          >
+            Create my set <span className="ml-2">↗</span>
+          </button>
+
+          {started && (
+            <button
+              onClick={resetSet}
+              className="rounded-2xl border border-white/15 px-6 py-4 text-sm font-semibold text-white/70 transition hover:border-violet-300/50 hover:text-white"
+            >
+              Reset
+            </button>
+          )}
+        </div>
 
         {started && (
           <section className="mt-8 rounded-3xl border border-violet-300/25 bg-violet-300/10 p-6 md:p-8">
-            <p className="text-xs font-semibold tracking-[0.25em] text-violet-200">
-              YOUR ECHØ SET
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.25em] text-violet-200">
+                  YOUR ECHØ SET
+                </p>
 
-            <h2 className="mt-3 text-3xl font-bold">
-              {mood} · {occasion}
-            </h2>
+                <h2 className="mt-3 text-3xl font-bold">
+                  {mood} · {occasion}
+                </h2>
 
-            <p className="mt-3 text-white/65">
-              {language} / {energy} energy
-            </p>
+                <p className="mt-3 text-white/65">
+                  {language} / {energy} energy
+                </p>
+              </div>
 
-            <div className="mt-6 space-y-3">
-              {generatedSet.map((track, index) => (
-                <div
-                  key={track.title}
-                  className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-4"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-300/15 text-sm font-bold text-violet-200">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{track.title}</p>
-                    <p className="truncate text-sm text-white/50">
-                      {track.artist}
-                    </p>
-                  </div>
-
-                  <span className="hidden rounded-full border border-white/10 px-3 py-1 text-xs text-white/45 sm:inline">
-                    {track.language}
-                  </span>
-                </div>
-              ))}
+              <span className="rounded-full border border-violet-300/25 bg-black/20 px-4 py-2 text-sm text-violet-200">
+                {generatedSet.length} tracks
+              </span>
             </div>
 
+            {generatedSet.length > 0 ? (
+              <div className="mt-6 space-y-3">
+                {generatedSet.map((track, index) => (
+                  <div
+                    key={track.title}
+                    className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-4"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-300/15 text-sm font-bold text-violet-200">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{track.title}</p>
+
+                      <p className="truncate text-sm text-white/50">
+                        {track.artist}
+                      </p>
+
+                      <a
+                        href={getYouTubeSearchUrl(track)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-block text-xs font-semibold text-violet-300 transition hover:text-white"
+                      >
+                        Listen on YouTube ↗
+                      </a>
+                    </div>
+
+                    <span className="hidden rounded-full border border-white/10 px-3 py-1 text-xs text-white/45 sm:inline">
+                      {track.language}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-6 text-white/60">
+                No tracks found for these preferences. Try another language.
+              </p>
+            )}
+
             <p className="mt-5 text-sm leading-6 text-white/50">
-              Your setlist has been generated based on your vibe. This is the
-              first demo version of ECHØ’s selection engine.
+              Your setlist is generated from ECHØ’s demo music library. YouTube
+              links open search results; tracks are not played directly inside
+              ECHØ yet.
             </p>
           </section>
         )}
