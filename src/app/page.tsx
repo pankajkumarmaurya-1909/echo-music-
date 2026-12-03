@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const categories = [
@@ -19,6 +20,7 @@ const categories = [
 const playlists = [
   {
     title: "EDM Party",
+    slug: "edm-party",
     subtitle: "The ultimate festival energy",
     category: "EDM",
     emoji: "⚡",
@@ -27,6 +29,7 @@ const playlists = [
   },
   {
     title: "Hindi Dance",
+    slug: "hindi-dance",
     subtitle: "Desi beats, nonstop moves",
     category: "Hindi Dance",
     emoji: "🪩",
@@ -35,6 +38,7 @@ const playlists = [
   },
   {
     title: "Punjabi Party",
+    slug: "punjabi-party",
     subtitle: "Turn up the volume",
     category: "Punjabi Party",
     emoji: "🔥",
@@ -43,6 +47,7 @@ const playlists = [
   },
   {
     title: "English Pop",
+    slug: "english-pop",
     subtitle: "Your favourite pop hits",
     category: "English Pop",
     emoji: "🎤",
@@ -51,6 +56,7 @@ const playlists = [
   },
   {
     title: "Hindi Retro",
+    slug: "hindi-retro",
     subtitle: "Timeless melodies",
     category: "Hindi Retro",
     emoji: "📻",
@@ -59,6 +65,7 @@ const playlists = [
   },
   {
     title: "Hindi Hip-Hop",
+    slug: "hindi-hip-hop",
     subtitle: "Bars, beats and culture",
     category: "Hindi Hip-Hop",
     emoji: "🎧",
@@ -67,6 +74,7 @@ const playlists = [
   },
   {
     title: "Punjabi Wedding",
+    slug: "punjabi-wedding",
     subtitle: "Shaadi season essentials",
     category: "Punjabi Wedding",
     emoji: "💃",
@@ -75,6 +83,7 @@ const playlists = [
   },
   {
     title: "EDM Chill",
+    slug: "edm-chill",
     subtitle: "Electronic sounds for focus",
     category: "EDM",
     emoji: "🌌",
@@ -275,14 +284,20 @@ export default function Home() {
                       <div
                         className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${playlist.gradient}`}
                       >
-                        <span className="text-7xl transition duration-500 group-hover:scale-110">
-                          {playlist.emoji}
-                        </span>
+                        <Link
+                          href={`/playlists/${playlist.slug}`}
+                          aria-label={`Open ${playlist.title} playlist`}
+                          className="absolute inset-0 flex items-center justify-center"
+                        >
+                          <span className="text-7xl transition duration-500 group-hover:scale-110">
+                            {playlist.emoji}
+                          </span>
+                        </Link>
 
                         <button
                           onClick={() => setPlaying(playlist.title)}
                           aria-label={`Play ${playlist.title}`}
-                          className="absolute bottom-3 right-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-lg text-black shadow-xl transition hover:scale-105"
+                          className="absolute bottom-3 right-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white text-lg text-black shadow-xl transition hover:scale-105"
                         >
                           ▶
                         </button>
@@ -290,7 +305,12 @@ export default function Home() {
 
                       <div className="px-1 pb-1 pt-4">
                         <h3 className="truncate font-bold">
-                          {playlist.title}
+                          <Link
+                            href={`/playlists/${playlist.slug}`}
+                            className="transition hover:text-violet-300"
+                          >
+                            {playlist.title}
+                          </Link>
                         </h3>
                         <p className="mt-1 truncate text-xs text-zinc-500">
                           {playlist.subtitle}
