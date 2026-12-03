@@ -206,17 +206,26 @@ export default function Home() {
                   and find the playlist that feels like you.
                 </p>
 
-                <button
-                  onClick={() => {
-                    setActiveCategory("All Music");
-                    document
-                      .getElementById("playlists")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="mt-8 rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-violet-200"
-                >
-                  Explore playlists ↗
-                </button>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link
+                    href="/dj"
+                    className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-violet-500"
+                  >
+                    Start your set <span aria-hidden="true">↗</span>
+                  </Link>
+
+                  <button
+                    onClick={() => {
+                      setActiveCategory("All Music");
+                      document
+                        .getElementById("playlists")
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+                  >
+                    Explore playlists
+                  </button>
+                </div>
               </div>
             </section>
 
